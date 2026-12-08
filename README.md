@@ -1,145 +1,252 @@
-# JIM Pharmacy
+# JIM Pharmacy – Pharmacy Operation System
 
-Digital storefront for **JIM Pharmacy**: Uttara (main) plus Mohakhali, Farmgate and Banani.
+A multi-branch pharmacy operation system built with **Next.js, FastAPI, SQLAlchemy, and SQLite**. Users can browse medicines, switch between pharmacy branches, manage their cart, and place orders online.
 
-- Frontend: Next.js (App Router, TypeScript, Tailwind CSS)
-- Backend: FastAPI + SQLAlchemy
-- Database: SQLite (created and seeded automatically on first start)
+## 🚀 Live Demo
 
-See [PLAN.md](./PLAN.md) for the product plan.
+| Platform | Link |
+|---|---|
+| 🌐 **Live Frontend** | [JIM Pharmacy Website](https://pharmecy-operation-system-1.onrender.com) |
+| ⚙️ **Live Backend API** | [Backend Server](https://pharmecy-operation-system.onrender.com/) |
+| 🔐 **Admin Panel** | [Admin Dashboard](https://pharmecy-operation-system.onrender.com/admin) |
+| 📚 **API Documentation** | [Interactive API Docs](https://pharmecy-operation-system.onrender.com/docs) |
+| ❤️ **Backend Health Check** | [API Health](https://pharmecy-operation-system.onrender.com/api/health) |
 
-## Requirements
+## 🛠️ Technology Stack
+
+- **Frontend:** Next.js
+- **Backend:** FastAPI (Python)
+- **ORM:** SQLAlchemy
+- **Database:** SQLite
+- **API Communication:** REST API
+
+## ✨ Features
+
+- **Multi-Branch Management:** Browse medicines across four pharmacy branches: Uttara, Mohakhali, Farmgate, and Banani.
+- **Branch Switching:** Switch between branches using the sidebar.
+- **Medicine Catalog:** View medicine details, descriptions, uses, and prices.
+- **Shopping Cart:** Add and manage medicines before placing an order.
+- **Branch-Based Cart:** A cart supports products from one branch at a time, with confirmation before switching branches.
+- **Online Ordering:** Place orders by providing your name, address, and mobile number.
+- **Order Management:** Orders and their associated items are stored in the database.
+- **Responsive UI:** Sidebar navigation adapts to desktop and mobile screens.
+
+## 📁 Project Structure
+
+```text
+pharmecy-operation-system/
+│
+├── backend/
+│   ├── app/
+│   │   └── main.py
+│   ├── data/
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── app/
+│   ├── public/
+│   ├── package.json
+│   └── .env.example
+│
+├── scripts/
+│   └── make_medicine_svgs.py
+│
+├── render.yaml
+├── PLAN.md
+└── README.md
+```
+
+## ⚙️ Requirements
+
+Make sure you have the following installed:
 
 - Python 3.10 or newer
 - Node.js 18.18 or newer
+- npm
+- Git
 
-## Run locally
+## 💻 Run Locally
 
-You need two terminals.
+You need two separate terminals to run the backend and frontend.
 
-### 1. Backend: http://127.0.0.1:8000
+### 1. Backend Setup (FastAPI)
 
-Windows (PowerShell):
+The backend runs at:
+
+`http://127.0.0.1:8000`
+
+**Windows (PowerShell):**
 
 ```powershell
 cd backend
+
 python -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
+
 pip install -r requirements.txt
+
 uvicorn app.main:app --reload --port 8000
 ```
 
-macOS / Linux:
+**macOS / Linux:**
 
 ```bash
 cd backend
+
 python3 -m venv .venv
+
 source .venv/bin/activate
+
 pip install -r requirements.txt
+
 uvicorn app.main:app --reload --port 8000
 ```
 
-On first start the database `backend/data/jim_pharmacy.db` is created and filled with the
-4 branches and their medicines. To start over, stop the server and delete the `.db` files in
-`backend/data/`. Check it works at http://127.0.0.1:8000/api/health or open the interactive
-docs at http://127.0.0.1:8000/docs.
+On the first startup, the application creates the SQLite database at:
 
-### 2. Frontend: http://localhost:3000
+`backend/data/jim_pharmacy.db`
+
+The database is initialized with four pharmacy branches and their sample medicines.
+
+**Verify the backend:**
+
+- Health Check: http://127.0.0.1:8000/api/health
+- Interactive API Documentation: http://127.0.0.1:8000/docs
+
+**Reset the database:**
+
+To start over with fresh sample data, stop the backend server and delete the database files inside:
+
+`backend/data/`
+
+Be careful: deleting the database will remove locally stored orders.
+
+### 2. Frontend Setup (Next.js)
+
+The frontend runs at:
+
+`http://localhost:3000`
+
+Open a second terminal:
 
 ```bash
 cd frontend
-cp .env.example .env.local    # Windows: copy .env.example .env.local
+
 npm install
+```
+
+Create your local environment file:
+
+**Windows (PowerShell):**
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+**macOS / Linux:**
+
+```bash
+cp .env.example .env.local
+```
+
+Configure the backend URL in `frontend/.env.local`:
+
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:3000. The site always opens on **Uttara (main)**.
+Open http://localhost:3000 in your browser.
 
-If the backend runs somewhere else, change `NEXT_PUBLIC_API_URL` in `frontend/.env.local`.
-Restart `npm run dev` after editing it.
+The application opens on the **Uttara (main)** branch by default.
 
-## How to use the site
+**Note:** If you change the API URL, restart the Next.js development server.
 
-- **Switch branches:** use the left sidebar. Uttara (main) is at the top, with Mohakhali,
-  Farmgate and Banani below it. The sidebar is open by default. Click the ☰ button to
-  collapse or open it (on phones it slides over the page as a drawer).
-- **Browse:** click a medicine to see its description, what it is used for, and its price.
-- **Order:** add medicines to the cart, open the cart, press **Order**, then fill in name,
-  address and mobile number. A short thank-you message appears and the cart is cleared.
-- A cart holds items from **one branch only**. Adding a medicine from another branch asks
-  you to confirm before it clears the cart.
+## 📖 How to Use
 
-Orders are stored in the `orders` and `order_items` tables of the SQLite database, for example:
+### 1. Switch Pharmacy Branches
+Use the left sidebar to navigate between:
+- Uttara (Main)
+- Mohakhali
+- Farmgate
+- Banani
+
+The sidebar is open by default. Click the menu button (☰) to collapse or expand it.
+
+On mobile devices, the sidebar works as a slide-out navigation drawer.
+
+### 2. Browse Medicines
+Select a medicine to view its:
+- Description
+- Uses
+- Price
+
+### 3. Place an Order
+1. Browse medicines from your preferred branch.
+2. Add medicines to your shopping cart.
+3. Open the cart.
+4. Click **Order**.
+5. Enter your name, delivery address, and mobile number.
+6. Submit the order.
+
+A confirmation message appears after successful submission, and the cart is cleared.
+
+**Important:** Each cart supports medicines from only one branch at a time. Switching branches while items are in the cart requires confirmation.
+
+## 🔌 API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Backend health check |
+| GET | `/api/branches` | Retrieve all branches |
+| GET | `/api/branches/{slug}` | Retrieve a specific branch |
+| GET | `/api/branches/{slug}/products` | Get medicines for a branch |
+| GET | `/api/products/{id}` | Retrieve a specific medicine |
+| POST | `/api/orders` | Create a new order |
+
+## 🗄️ Database
+
+The project uses SQLite with SQLAlchemy ORM.
+
+The main database tables include:
+
+- **branches:** Stores pharmacy branch information.
+- **products:** Stores medicine information and pricing.
+- **orders:** Stores customer order information.
+- **order_items:** Stores individual medicines associated with each order.
+
+Example: View stored orders using SQLite CLI:
 
 ```bash
 sqlite3 backend/data/jim_pharmacy.db "SELECT id, customer_name, mobile, created_at FROM orders;"
 ```
 
+## 🖼️ Medicine Images
 
-## Deploy to Render
+The project includes a script to generate sample medicine SVG images.
 
-The repo includes a [`render.yaml`](./render.yaml) Blueprint that creates two web services:
+Run:
 
-| Service | What | Plan |
-|---------|------|------|
-| `jim-pharmacy-api` | FastAPI backend + SQLite on a 1 GB persistent disk | Starter (paid; disks are not available on Free) |
-| `jim-pharmacy-web` | Next.js website | Free |
+```bash
+python scripts/make_medicine_svgs.py
+```
 
-**Why the backend is paid:** Render's Free web services have an ephemeral filesystem, so a
-SQLite file is wiped on every restart, redeploy and spin-down, and your orders would be lost.
-A persistent disk fixes that. Check Render's pricing page for current prices.
+Generated images are stored in:
 
-### Steps
+`frontend/public/images/medicines/`
 
-1. Push this project to GitHub (the `render.yaml` must be at the repo root).
-2. In Render: **New → Blueprint**, pick your repo, and apply. Render asks for two values.
-   You can leave them empty for now.
-3. Wait for `jim-pharmacy-api` to go live, then open its URL. `/api/health` should return
-   `{"status":"ok", ...}`. Copy the URL (it looks like `https://jim-pharmacy-api.onrender.com`).
-4. On `jim-pharmacy-web` → **Environment**, set:
-   - `NEXT_PUBLIC_API_URL` = `https://<your-api-url>/api` (note the `/api` at the end)
-5. Copy the website's URL (`https://jim-pharmacy-web.onrender.com`), then on
-   `jim-pharmacy-api` → **Environment**, set:
-   - `CORS_ORIGINS` = `https://<your-web-url>` (no trailing slash)
-6. Redeploy both services (the frontend needs a **rebuild** because `NEXT_PUBLIC_API_URL` is
-   baked in at build time). Open the website and place a test order.
+## ⚠️ Disclaimer
 
-If Render gives your services different URLs (because a name is taken), use the URLs shown in
-the dashboard. Changing `name:` in `render.yaml` before you apply is fine.
+Medicine descriptions are provided for general browsing and informational purposes only. They are not a substitute for professional medical advice, diagnosis, or treatment.
 
-### Notes
+Please review and verify all sample medicine data, pricing, and local regulatory requirements before using the application in a real pharmacy environment.
 
-- **Free website sleeps** after 15 minutes without traffic, and the first visit afterwards
-  takes about a minute. The paid backend stays awake.
-- **Seeing orders:** open the backend service → **Shell**, then run:
-  `sqlite3 /var/data/jim_pharmacy.db "SELECT id, customer_name, mobile FROM orders;"`
-  (if `sqlite3` is missing, use `python -c` with the `sqlite3` module).
-- **Python version:** the Blueprint pins Python 3.12, because Render's default Python is newer
-  than the package versions pinned in `requirements.txt` were released for.
+---
 
-### Option: PostgreSQL instead of SQLite
-
-The backend switches to PostgreSQL automatically when a `DATABASE_URL` environment variable is
-set (use the *Internal Database URL* from a Render Postgres database). If you do this, remove
-the `disk:` block and the `SQLITE_DIR` variable from `render.yaml`. Tables and sample data are
-created on first start. Note that Render's **Free Postgres expires 30 days after creation**, so
-use a paid database for a real shop. This path is included but has not been test-run.
-
-## API
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/health` | Liveness check |
-| GET | `/api/branches` | All branches, main first |
-| GET | `/api/branches/{slug}` | One branch |
-| GET | `/api/branches/{slug}/products` | Medicines for a branch |
-| GET | `/api/products/{id}` | One medicine |
-| POST | `/api/orders` | Create an order |
-
-## Notes
-
-Medicine descriptions are for browsing only and are not a substitute for advice from a
-pharmacist or doctor. Review the seed data for local regulations before real use.
-
-`scripts/make_medicine_svgs.py` regenerates the sample medicine images in
-`frontend/public/images/medicines/`.
+**Developed as JIM Pharmacy – Pharmacy Operation System.**

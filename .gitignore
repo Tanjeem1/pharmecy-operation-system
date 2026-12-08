@@ -17,12 +17,12 @@ frontend/out/
 *.tsbuildinfo
 
 # Environment files (keep the example)
-.env
-.env.local
 frontend/.env.local
 
 # Editors / OS
-.vscode/
 .idea/
 .DS_Store
 Thumbs.db
+info.txt
+
+config.bat
