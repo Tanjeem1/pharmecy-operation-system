@@ -1,0 +1,50 @@
+# Render Blueprint for JIM Pharmacy.
+# Two web services from one repo: FastAPI backend + Next.js frontend.
+#
+# The backend uses SQLite on a persistent disk, so it needs a paid instance
+# (disks are not available on Free). The frontend can stay on Free.
+# See "Deploy to Render" in README.md.
+
+services:
+  # ---------- Backend: FastAPI + SQLite ----------
+  - type: web
+    name: jim-pharmacy-api
+    runtime: python
+    rootDir: backend
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /api/health
+    disk:
+      name: jim-pharmacy-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      # Store jim_pharmacy.db on the persistent disk.
+      - key: SQLITE_DIR
+        value: /var/data
+      # Your frontend's public URL, e.g. https://jim-pharmacy-web.onrender.com
+      - key: CORS_ORIGINS
+        sync: false
+
+  # ---------- Frontend: Next.js ----------
+  - type: web
+    name: jim-pharmacy-web
+    runtime: node
+    rootDir: frontend
+    plan: free
+    # --include=dev: Tailwind and TypeScript are devDependencies and are needed to build.
+    buildCommand: npm install --include=dev --no-audit --no-fund && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # Your backend's public URL + /api, e.g. https://jim-pharmacy-api.onrender.com/api
+      # Baked in at build time: after changing it, redeploy the frontend.
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
