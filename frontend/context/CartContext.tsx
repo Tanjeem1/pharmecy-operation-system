@@ -85,6 +85,7 @@ function withProduct(prev: CartState, product: Product): CartState {
   const existing = items.find((item) => item.productId === product.id);
 
   const nextItems = existing
+  
     ? items.map((item) =>
         item.productId === product.id
           ? { ...item, qty: Math.min(MAX_QTY, item.qty + 1) }
